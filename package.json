@@ -3,7 +3,7 @@
   "version": "1.33.1",
   "private": true,
   "description": "Run AI coding tasks in isolated Git worktrees, with checks before merge.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "Xan Torres",
   "repository": {
     "type": "git",

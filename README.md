@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/repokernel"><img src="https://img.shields.io/npm/v/repokernel.svg" alt="npm"></a>
   <a href="https://github.com/xantorres/repokernel/actions/workflows/ci.yml"><img src="https://github.com/xantorres/repokernel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-yellow.svg" alt="License: Apache-2.0"></a>
 </p>
 
 <h3 align="center">Run AI coding agents in isolated Git worktrees, with checks before merge.</h3>
@@ -419,4 +419,4 @@ Local-first. No daemon, no database, no hosted service. RepoKernel is a CLI plus
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Apache 2.0. See [LICENSE](LICENSE).

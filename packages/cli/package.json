@@ -15,7 +15,7 @@
     "url": "git+https://github.com/xantorres/repokernel.git",
     "directory": "packages/cli"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "type": "module",
   "engines": {
     "node": ">=20"

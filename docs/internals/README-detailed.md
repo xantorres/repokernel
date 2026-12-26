@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/repokernel.svg)](https://www.npmjs.com/package/repokernel)
 [![CI](https://github.com/xantorres/repokernel/actions/workflows/ci.yml/badge.svg)](https://github.com/xantorres/repokernel/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-yellow.svg)](../../LICENSE)
 [![Code style: Biome](https://img.shields.io/badge/code_style-biome-60a5fa)](https://biomejs.dev)
 
 > **Snapshot.** This file is the v1.3.0 README, preserved as the deep reference for power users. The current entry point is the slimmer [project README](../../README.md). Links below have been rewritten for this directory.
@@ -390,4 +390,4 @@ docs/internals/specs/ internal specifications
 
 ## License
 
-MIT — see [../../LICENSE](../../LICENSE).
+Apache 2.0. See [../../LICENSE](../../LICENSE).

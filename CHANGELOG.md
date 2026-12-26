@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- Relicensed from MIT to Apache 2.0. Versions already published remain under MIT.
+
 ## [1.33.1] - 2026-06-10
 
 ### Added

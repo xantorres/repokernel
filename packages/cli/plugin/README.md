@@ -35,4 +35,4 @@ For local dev (no install): `claude --plugin-dir packages/cli/plugin`.
 
 The skill now prefers the high-level CLI flows when they fit: `rk ship <S-NNN>` for sprint review/close/validate/registry, `rk gates <S-NNN>` for full gates, `rk plan <E-NNN> --create-sprint --enqueue` for straightforward epic authoring, and `rk wave <E-NNN[..E-NNN]>` for dependency-order previews.
 
-All hooks exit silently on missing dependencies. License: MIT.
+All hooks exit silently on missing dependencies. License: Apache-2.0.
