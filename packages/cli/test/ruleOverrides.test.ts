@@ -86,6 +86,52 @@ describe('validate with rule overrides', () => {
     expect(result.stdout.match(/SPRINT_WITHOUT_EPIC/g)).toHaveLength(1);
   });
 
+  it('applies no override when the project fails to load', async () => {
+    const cwd = await makeFixture([
+      ...orphanSprint,
+      {
+        path: 'sprints/S-001-copy.md',
+        content: fm({
+          id: 'S-001',
+          title: 'copy',
+          epic_id: 'E-999',
+          status: 'planned',
+          lane: 'main',
+        }),
+      },
+    ]);
+    const result = await runValidateCommand({
+      cwd,
+      json: true,
+      failOn: 'P1',
+      ruleOverrides: { DUPLICATE_SPRINT_ID: 'ignore' },
+    });
+    const payload = JSON.parse(result.stdout) as Payload;
+    expect(payload.findings.map((f) => f.code)).toContain('DUPLICATE_SPRINT_ID');
+    expect(payload.rule_overrides).toBeUndefined();
+    expect(result.exitCode).toBe(1);
+  });
+
+  it('sorts findings by their new severity', async () => {
+    const cwd = await makeFixture(orphanSprint);
+    const before = JSON.parse(
+      (await runValidateCommand({ cwd, json: true, failOn: 'P1' })).stdout,
+    ) as Payload;
+    const last = before.findings.at(-1);
+    if (last === undefined || last.code === 'SPRINT_WITHOUT_EPIC') {
+      throw new Error('fixture needs a second finding after SPRINT_WITHOUT_EPIC');
+    }
+    const result = await runValidateCommand({
+      cwd,
+      json: true,
+      failOn: 'P1',
+      ruleOverrides: { [last.code]: 'P0', SPRINT_WITHOUT_EPIC: 'P3' },
+    });
+    const payload = JSON.parse(result.stdout) as Payload;
+    expect(payload.findings[0]).toMatchObject({ code: last.code, severity: 'P0' });
+    expect(payload.findings.at(-1)?.severity).toBe('P3');
+  });
+
   it('fails on a promoted finding even when the warning baseline covers it', async () => {
     const cwd = await makeFixture(orphanSprint);
     const ruleOverrides = { SPRINT_WITHOUT_EPIC: 'ignore' } as const;

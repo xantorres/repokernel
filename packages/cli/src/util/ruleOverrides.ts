@@ -1,4 +1,10 @@
-import { FINDING_CODES, type Finding, type Severity, SeveritySchema } from '@repokernel/core';
+import {
+  compareFindings,
+  FINDING_CODES,
+  type Finding,
+  type Severity,
+  SeveritySchema,
+} from '@repokernel/core';
 import { UsageError } from './cli.js';
 
 export type RuleOverride = Severity | 'ignore';
@@ -44,11 +50,13 @@ export function applyRuleOverrides(
   findings: readonly Finding[],
   overrides: RuleOverrides,
 ): Finding[] {
-  return findings.flatMap((finding) => {
-    const override = overrides[finding.code];
-    if (override === undefined) return [finding];
-    return override === 'ignore' ? [] : [{ ...finding, severity: override }];
-  });
+  return findings
+    .flatMap((finding) => {
+      const override = overrides[finding.code];
+      if (override === undefined) return [finding];
+      return override === 'ignore' ? [] : [{ ...finding, severity: override }];
+    })
+    .sort(compareFindings);
 }
 
 export function formatRuleOverrides(overrides: RuleOverrides): string {

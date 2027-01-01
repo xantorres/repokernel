@@ -105,8 +105,10 @@ export async function runValidateCommand(opts: ValidateCommandOptions): Promise<
     }
   }
 
-  if (opts.ruleOverrides !== undefined) {
-    report = { ...report, findings: applyRuleOverrides(report.findings, opts.ruleOverrides) };
+  // A project that failed to load was never validated, so nothing may soften what stopped it.
+  const ruleOverrides = report.project !== null ? opts.ruleOverrides : undefined;
+  if (ruleOverrides !== undefined) {
+    report = { ...report, findings: applyRuleOverrides(report.findings, ruleOverrides) };
   }
 
   const threshold: Severity = opts.failOn ?? report.config?.policies.severityFailThreshold ?? 'P1';
@@ -170,7 +172,7 @@ export async function runValidateCommand(opts: ValidateCommandOptions): Promise<
         findings: displayedFindings,
         summary: summarizeFindings(displayedFindings),
         ...(baseline.application !== null ? { warning_baseline: baseline.application } : {}),
-        ...(opts.ruleOverrides !== undefined ? { rule_overrides: opts.ruleOverrides } : {}),
+        ...(ruleOverrides !== undefined ? { rule_overrides: ruleOverrides } : {}),
         ...(hasFindingFilters(opts.filters) ? { filters: opts.filters } : {}),
       }),
       stderr: `${unknownCodeWarning}${sinceWarning}`,
@@ -198,8 +200,8 @@ export async function runValidateCommand(opts: ValidateCommandOptions): Promise<
       `Warning baseline: ${baseline.application.active_count} active, ${baseline.application.expired_count} expired (${baseline.application.path})`,
     );
   }
-  if (opts.ruleOverrides !== undefined) {
-    lines.push(`Rule overrides: ${formatRuleOverrides(opts.ruleOverrides)}`);
+  if (ruleOverrides !== undefined) {
+    lines.push(`Rule overrides: ${formatRuleOverrides(ruleOverrides)}`);
   }
   if (breaching) {
     lines.push(
