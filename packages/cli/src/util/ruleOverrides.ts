@@ -2,6 +2,7 @@ import {
   compareFindings,
   FINDING_CODES,
   type Finding,
+  meetsThreshold,
   type Severity,
   SeveritySchema,
 } from '@repokernel/core';
@@ -49,14 +50,20 @@ export function parseRuleOverridesOrThrow(
 export function applyRuleOverrides(
   findings: readonly Finding[],
   overrides: RuleOverrides,
+  options: { readonly raiseOnly: boolean },
 ): Finding[] {
   return findings
     .flatMap((finding) => {
       const override = overrides[finding.code];
       if (override === undefined) return [finding];
+      if (options.raiseOnly && !raises(override, finding.severity)) return [finding];
       return override === 'ignore' ? [] : [{ ...finding, severity: override }];
     })
     .sort(compareFindings);
+}
+
+function raises(override: RuleOverride, severity: Severity): boolean {
+  return override !== 'ignore' && meetsThreshold(override, severity);
 }
 
 export function formatRuleOverrides(overrides: RuleOverrides): string {

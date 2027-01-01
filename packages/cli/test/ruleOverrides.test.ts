@@ -86,7 +86,31 @@ describe('validate with rule overrides', () => {
     expect(result.stdout.match(/SPRINT_WITHOUT_EPIC/g)).toHaveLength(1);
   });
 
-  it('applies no override when the project fails to load', async () => {
+  it('can raise, but not lower or drop, what stopped the project from loading', async () => {
+    const cwd = await makeFixture([
+      { path: 'repokernel.config.yaml', content: `${defaultConfigYaml()}  next: NEXT.md\n` },
+      { path: 'NEXT.md', content: fm({ lane: 'main', slots: 2 }) },
+    ]);
+    const run = (override: 'P0' | 'P3' | 'ignore') =>
+      runValidateCommand({
+        cwd,
+        json: true,
+        failOn: override === 'P0' ? 'P0' : 'P1',
+        ruleOverrides: { NEXT_MD_WRONG_SLOT_COUNT: override },
+      });
+    const [raised, lowered, ignored] = await Promise.all([run('P0'), run('P3'), run('ignore')]);
+    const severities = (stdout: string) =>
+      (JSON.parse(stdout) as Payload).findings
+        .filter((f) => f.code === 'NEXT_MD_WRONG_SLOT_COUNT')
+        .map((f) => f.severity);
+
+    expect(severities(raised.stdout)).toEqual(['P0']);
+    expect(severities(lowered.stdout)).toEqual(['P1']);
+    expect(severities(ignored.stdout)).toEqual(['P1']);
+    expect([raised, lowered, ignored].map((r) => r.exitCode)).toEqual([1, 1, 1]);
+  });
+
+  it('keeps a duplicate ID failure and says overrides can only raise severity', async () => {
     const cwd = await makeFixture([
       ...orphanSprint,
       {
@@ -102,13 +126,12 @@ describe('validate with rule overrides', () => {
     ]);
     const result = await runValidateCommand({
       cwd,
-      json: true,
+      json: false,
       failOn: 'P1',
       ruleOverrides: { DUPLICATE_SPRINT_ID: 'ignore' },
     });
-    const payload = JSON.parse(result.stdout) as Payload;
-    expect(payload.findings.map((f) => f.code)).toContain('DUPLICATE_SPRINT_ID');
-    expect(payload.rule_overrides).toBeUndefined();
+    expect(result.stdout).toContain('sprint id "S-001" appears 2 times');
+    expect(result.stdout).toContain('they can only raise severity');
     expect(result.exitCode).toBe(1);
   });
 

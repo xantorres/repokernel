@@ -103,7 +103,7 @@ The action already exits non-zero on `EXIT_FINDINGS`, so most users won't need t
 
 ## Limitations
 
-- **Some rules cannot be overridden.** `CONFIG_INVALID` and `PARSER_FAILURE` keep their severity, because a project that failed to parse was not fully validated. For the same reason, no override applies when the project fails to load, for example because two sprints share an ID.
+- **Some rules cannot be overridden.** `CONFIG_INVALID` and `PARSER_FAILURE` keep their severity, because a project that failed to parse was not fully validated. For the same reason, when the project fails to load, for example because two sprints share an ID, an override can only raise a severity.
 - **Best-effort line annotations.** JSON findings include `file` and a stable `line` fallback when the source file is available. Some project-level findings still point at the nearest owning file rather than an exact field.
 - **Public npm install per run.** The action installs `repokernel` from npm on every run (no Docker image). For air-gapped CI, fork the action and replace the install step with a private mirror.
 

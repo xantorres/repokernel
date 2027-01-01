@@ -106,9 +106,11 @@ export async function runValidateCommand(opts: ValidateCommandOptions): Promise<
   }
 
   // A project that failed to load was never validated, so nothing may soften what stopped it.
-  const ruleOverrides = report.project !== null ? opts.ruleOverrides : undefined;
+  const raiseOnly = report.project === null;
+  const ruleOverrides = opts.ruleOverrides;
   if (ruleOverrides !== undefined) {
-    report = { ...report, findings: applyRuleOverrides(report.findings, ruleOverrides) };
+    const findings = applyRuleOverrides(report.findings, ruleOverrides, { raiseOnly });
+    report = { ...report, findings };
   }
 
   const threshold: Severity = opts.failOn ?? report.config?.policies.severityFailThreshold ?? 'P1';
@@ -201,7 +203,8 @@ export async function runValidateCommand(opts: ValidateCommandOptions): Promise<
     );
   }
   if (ruleOverrides !== undefined) {
-    lines.push(`Rule overrides: ${formatRuleOverrides(ruleOverrides)}`);
+    const note = raiseOnly ? ' (project failed to load: they can only raise severity)' : '';
+    lines.push(`Rule overrides: ${formatRuleOverrides(ruleOverrides)}${note}`);
   }
   if (breaching) {
     lines.push(
