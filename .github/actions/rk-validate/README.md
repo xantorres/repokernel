@@ -26,6 +26,7 @@ jobs:
 | Input | Default | Purpose |
 |---|---|---|
 | `fail-on` | `P0,P1` | Severity threshold for failure. `rk validate` exits non-zero when any finding meets or exceeds this. Comma list collapses to least-severe. |
+| `rule-overrides` | empty | JSON map of finding code to `P0`, `P1`, `P2`, `P3` or `ignore`, applied before `fail-on`. Example: `'{"SPRINT_WITHOUT_EPIC": "P2"}'`. Unknown codes fail the step. |
 | `working-directory` | `.` | Directory containing `repokernel.config.yaml`. Set when RK governs a sub-tree of the repo. Must resolve under `GITHUB_WORKSPACE`. |
 | `json-artifact` | `true` | Upload `rk-findings.json` as a workflow artifact (14-day retention). |
 | `version` | `latest` | npm version of `repokernel` to install. Pin to `1.33.1` (or any released version) for reproducible CI. |

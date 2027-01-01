@@ -24,6 +24,11 @@ import {
 import { git } from '../lifecycle/gitExec.js';
 import { applyWarningBaseline } from '../lifecycle/warningBaseline.js';
 import { findLeakedEpicWorktrees, findLeakedSprintWorktrees } from '../lifecycle/worktree.js';
+import {
+  applyRuleOverrides,
+  formatRuleOverrides,
+  type RuleOverrides,
+} from '../util/ruleOverrides.js';
 import { openPathInEditor } from '../ux/open.js';
 
 export interface ValidateCommandOptions {
@@ -39,6 +44,8 @@ export interface ValidateCommandOptions {
   readonly audit?: boolean;
   /** Include opt-in planning-contract checks for sprint markdown bodies. */
   readonly strict?: boolean;
+  /** Per-code severity changes, applied before the threshold and the warning baseline. */
+  readonly ruleOverrides?: RuleOverrides;
 }
 
 export interface CommandResult {
@@ -96,6 +103,14 @@ export async function runValidateCommand(opts: ValidateCommandOptions): Promise<
     } catch {
       // worktrees.json missing or unreadable is fine — no finding to add.
     }
+  }
+
+  // A project that failed to load was never validated, so nothing may soften what stopped it.
+  const raiseOnly = report.project === null;
+  const ruleOverrides = opts.ruleOverrides;
+  if (ruleOverrides !== undefined) {
+    const findings = applyRuleOverrides(report.findings, ruleOverrides, { raiseOnly });
+    report = { ...report, findings };
   }
 
   const threshold: Severity = opts.failOn ?? report.config?.policies.severityFailThreshold ?? 'P1';
@@ -159,6 +174,7 @@ export async function runValidateCommand(opts: ValidateCommandOptions): Promise<
         findings: displayedFindings,
         summary: summarizeFindings(displayedFindings),
         ...(baseline.application !== null ? { warning_baseline: baseline.application } : {}),
+        ...(ruleOverrides !== undefined ? { rule_overrides: ruleOverrides } : {}),
         ...(hasFindingFilters(opts.filters) ? { filters: opts.filters } : {}),
       }),
       stderr: `${unknownCodeWarning}${sinceWarning}`,
@@ -185,6 +201,10 @@ export async function runValidateCommand(opts: ValidateCommandOptions): Promise<
     lines.push(
       `Warning baseline: ${baseline.application.active_count} active, ${baseline.application.expired_count} expired (${baseline.application.path})`,
     );
+  }
+  if (ruleOverrides !== undefined) {
+    const note = raiseOnly ? ' (project failed to load: they can only raise severity)' : '';
+    lines.push(`Rule overrides: ${formatRuleOverrides(ruleOverrides)}${note}`);
   }
   if (breaching) {
     lines.push(

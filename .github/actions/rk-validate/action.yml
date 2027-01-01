@@ -10,6 +10,10 @@ inputs:
     description: 'Severity threshold for failure (P0, P1, P2, P3, or comma-list). Defaults to P0,P1.'
     required: false
     default: 'P0,P1'
+  rule-overrides:
+    description: 'JSON map of finding code to P0, P1, P2, P3 or ignore, e.g. {"SPRINT_WITHOUT_EPIC": "P2"}. Applied before fail-on.'
+    required: false
+    default: ''
   working-directory:
     description: 'Directory containing repokernel.config.yaml. Defaults to repo root.'
     required: false
@@ -76,6 +80,7 @@ runs:
       working-directory: ${{ inputs.working-directory }}
       env:
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_RULE_OVERRIDES: ${{ inputs.rule-overrides }}
       run: |
         workspace="$(cd "$GITHUB_WORKSPACE" && pwd -P)"
         cwd="$(pwd -P)"
@@ -99,8 +104,25 @@ runs:
           exit 0
         fi
 
+        rule_args=()
+        if [ -n "$INPUT_RULE_OVERRIDES" ]; then
+          if ! rules="$(node -e '
+            const map = JSON.parse(process.env.INPUT_RULE_OVERRIDES);
+            if (map === null || typeof map !== "object" || Array.isArray(map)) process.exit(1);
+            for (const [code, severity] of Object.entries(map)) console.log(code + "=" + severity);
+          ' 2>/dev/null)"; then
+            echo "rule-overrides must be a JSON object of finding code to severity" >&2
+            exit 64
+          fi
+          while IFS= read -r rule; do
+            if [ -n "$rule" ]; then
+              rule_args+=(--rule "$rule")
+            fi
+          done <<< "$rules"
+        fi
+
         set +e
-        rk validate --json --fail-on "$INPUT_FAIL_ON" > rk-findings.json 2> rk-stderr.log
+        rk validate --json --fail-on "$INPUT_FAIL_ON" "${rule_args[@]}" >rk-findings.json 2> rk-stderr.log
         rc=$?
         set -e
 

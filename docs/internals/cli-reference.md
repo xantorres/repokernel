@@ -52,12 +52,14 @@ Run validators and print findings. By default runs only `live`-scope rules — i
 rk validate [--cwd <path>] [--json] [--audit]
             [--fail-on P0|P1|P2|P3] [--only P0|P1|P2|P3] [--min P0|P1|P2|P3]
             [--code CODE...] [--entity ID] [--open]
+            [--rule CODE=P0|P1|P2|P3|ignore ...]
 ```
 
 | Flag | Description |
 |---|---|
 | `--audit` | Include `audit`-scope rules (historical hygiene on shipped/frozen state). Off by default. |
 | `--fail-on` | Override severity threshold for exit code (default: `policies.severityFailThreshold`) |
+| `--rule CODE=SEVERITY` | Change the severity of a finding code, or drop it with `ignore`. Affects the exit code. Repeatable. `CONFIG_INVALID` and `PARSER_FAILURE` cannot be overridden, and when the project fails to load an override can only raise a severity. |
 | `--only` | Show only findings at this severity |
 | `--min` | Show findings at this severity and above |
 | `--code CODE` | Filter to a specific finding code. Repeatable. |

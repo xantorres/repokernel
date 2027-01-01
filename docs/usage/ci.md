@@ -30,6 +30,7 @@ That's the entire workflow. No matrix, no toolchain setup — the action install
 | Input | Default | Purpose |
 |---|---|---|
 | `fail-on` | `P0,P1` | Severity threshold for failure. Comma list collapses to least-severe. Use `P0` for warn-only, `P0,P1,P2` for strict. |
+| `rule-overrides` | empty | JSON map of finding code to `P0`, `P1`, `P2`, `P3` or `ignore`, applied before `fail-on`. Example: `'{"SPRINT_WITHOUT_EPIC": "P2"}'`. Unknown codes fail the step. Needs a `version` that supports `rk validate --rule`. |
 | `working-directory` | `.` | Directory containing `repokernel.config.yaml`. Set when RK governs a sub-tree. Must resolve under `GITHUB_WORKSPACE`. |
 | `version` | `latest` | npm version of `repokernel`. Pin to a specific release (e.g. `1.33.1`) for reproducible CI. |
 | `json-artifact` | `true` | Upload `rk-findings.json` as a workflow artifact (14-day retention). |
@@ -102,7 +103,7 @@ The action already exits non-zero on `EXIT_FINDINGS`, so most users won't need t
 
 ## Limitations
 
-- **No per-rule overrides yet.** A single `fail-on` threshold applies to the whole report. Per-rule severity overrides are on the product backlog.
+- **Some rules cannot be overridden.** `CONFIG_INVALID` and `PARSER_FAILURE` keep their severity, because a project that failed to parse was not fully validated. For the same reason, when the project fails to load, for example because two sprints share an ID, an override can only raise a severity.
 - **Best-effort line annotations.** JSON findings include `file` and a stable `line` fallback when the source file is available. Some project-level findings still point at the nearest owning file rather than an exact field.
 - **Public npm install per run.** The action installs `repokernel` from npm on every run (no Docker image). For air-gapped CI, fork the action and replace the install step with a private mirror.
 
