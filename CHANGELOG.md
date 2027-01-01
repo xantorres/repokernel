@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `rk validate --rule CODE=SEVERITY` changes the severity of one finding code,
+  or drops it with `ignore`. The `rk-validate` action exposes it as the
+  `rule-overrides` input.
+
 ### Changed
 
 - Relicensed from MIT to Apache 2.0. Versions already published remain under MIT.

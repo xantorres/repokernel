@@ -154,6 +154,7 @@ interface ValidateOptions {
   readonly json?: boolean;
   readonly brief?: boolean;
   readonly failOn?: string;
+  readonly rule?: string[];
   readonly only?: string;
   readonly min?: string;
   readonly code?: string[];
@@ -529,6 +530,7 @@ import { registerWorktreeCommands } from './registers/worktree.js';
 // Helpers extracted to ./util/program.ts so register modules can share
 // them without importing from index.ts (which would create a cycle).
 import { collectCsvOption, collectOption, resolveProjectCwd } from './util/program.js';
+import { parseRuleOverridesOrThrow } from './util/ruleOverrides.js';
 
 function parsePositiveIntOption(
   name: string,
@@ -690,6 +692,12 @@ export function createProgram(): Command {
       '--fail-on <severity>',
       'severity threshold (P0|P1|P2|P3 or comma list e.g. P0,P1; the list collapses to the least-severe entry as the threshold, so P0,P1 is equivalent to P1)',
     )
+    .option(
+      '--rule <code=severity>',
+      'change the severity of a finding code (P0|P1|P2|P3) or drop it (ignore); affects the exit code; repeatable',
+      collectOption,
+      [],
+    )
     .option('--only <severity>', 'show only one severity (P0|P1|P2|P3)')
     .option('--min <severity>', 'show findings at or above severity (P0|P1|P2|P3)')
     .option('--code <code>', 'show only a finding code; repeatable', collectOption, [])
@@ -708,6 +716,7 @@ export function createProgram(): Command {
     .action(async (opts: ValidateOptions, cmd: Command) => {
       const cwd = resolveProjectCwd(startCwdFor(cmd));
       const failOn = severityFailOnOrThrow('--fail-on', opts.failOn);
+      const ruleOverrides = parseRuleOverridesOrThrow('--rule', opts.rule);
       const only = severityOrThrow('--only', opts.only);
       const min = severityOrThrow('--min', opts.min);
       const result = await runValidateCommand({
@@ -719,6 +728,7 @@ export function createProgram(): Command {
         audit: opts.audit === true,
         strict: opts.strict === true,
         ...(failOn !== undefined ? { failOn } : {}),
+        ...(ruleOverrides !== undefined ? { ruleOverrides } : {}),
         ...(opts.since !== undefined ? { since: opts.since } : {}),
         filters: {
           ...(only !== undefined ? { only } : {}),

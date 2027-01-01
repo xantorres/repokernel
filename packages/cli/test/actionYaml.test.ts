@@ -7,6 +7,7 @@ const INPUTS_VERSION_EXPR = '$' + '{{ inputs.version }}';
 const FINDINGS_JSON_EXPR = '$' + '{{ steps.run.outputs.findings-json }}';
 const PACK_OUTPUT_EXPR = '$' + '{{ steps.pack.outputs.package }}';
 const EXIT_CODE_EXPR = '$' + '{{ steps.run.outputs.exit-code }}';
+const RULE_OVERRIDES_EXPR = '$' + '{{ inputs.rule-overrides }}';
 
 async function actionYaml(): Promise<string> {
   return readFile(resolve(ROOT, '.github/actions/rk-validate/action.yml'), 'utf8');
@@ -53,6 +54,13 @@ describe('rk-validate GitHub Action hardening', () => {
     expect(yaml).toContain(`RK_EXIT_CODE: ${EXIT_CODE_EXPR}`);
     expect(yaml).toContain('exit "$RK_EXIT_CODE"');
     expect(yaml).not.toContain(`exit "${EXIT_CODE_EXPR}"`);
+  });
+
+  it('passes rule-overrides through env and into repeated --rule flags', async () => {
+    const yaml = await actionYaml();
+    expect(yaml).toContain(`INPUT_RULE_OVERRIDES: ${RULE_OVERRIDES_EXPR}`);
+    expect(yaml).toContain('rule_args+=(--rule "$rule")');
+    expect(yaml.split(RULE_OVERRIDES_EXPR)).toHaveLength(2);
   });
 
   it('escapes workflow command annotation fields', async () => {

@@ -126,5 +126,5 @@ CLI commands by intent. Load on demand.
 | Need | Snippet |
 |---|---|
 | Validate gate (PR) | `uses: xantorres/repokernel/.github/actions/rk-validate@v1` |
-| Inputs | `fail-on`, `working-directory`, `version`, `json-artifact`, `comment-on-pr`, `treat-runtime-as` |
+| Inputs | `fail-on`, `rule-overrides`, `working-directory`, `version`, `json-artifact`, `comment-on-pr`, `treat-runtime-as` |
 | Flaky-CI tolerance | `treat-runtime-as: neutral` converts `EXIT_RUNTIME` (2) to neutral exit 0 |
